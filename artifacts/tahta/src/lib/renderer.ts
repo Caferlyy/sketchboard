@@ -47,7 +47,7 @@ export function renderShape(rc: RoughCanvas, ctx: CanvasRenderingContext2D, shap
     strokeWidth: shape.strokeWidth,
     roughness: shape.roughness,
     ...(lineDash ? { strokeLineDash: lineDash } : {}),
-    ...(shape.fillColor !== 'transparent'
+    ...(shape.fillColor !== 'transparent' && shape.fillStyle !== 'none'
       ? {
           fill: shape.fillColor,
           fillStyle: shape.fillStyle === 'cross-hatch' ? 'cross-hatch' : shape.fillStyle,

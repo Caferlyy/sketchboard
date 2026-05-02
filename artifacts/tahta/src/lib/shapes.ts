@@ -7,7 +7,7 @@ export interface BaseShape {
   y: number;
   strokeColor: string;
   fillColor: string;
-  fillStyle: 'hachure' | 'cross-hatch' | 'solid';
+  fillStyle: 'none' | 'hachure' | 'cross-hatch' | 'solid';
   strokeWidth: 1 | 2 | 4;
   strokeStyle: 'solid' | 'dashed' | 'dotted';
   roughness: 0 | 1 | 2;
