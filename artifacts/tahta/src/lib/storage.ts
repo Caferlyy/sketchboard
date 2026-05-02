@@ -22,7 +22,17 @@ export function loadFromStorage(): Shape[] | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
-    return parsed as Shape[];
+    // Migrate old shapes: hachure+transparent → none fill (old default)
+    const migrated = (parsed as Shape[]).map((shape) => {
+      const s = shape as any;
+      if (!s.fillStyle || s.fillStyle === 'hachure') {
+        if (!s.fillColor || s.fillColor === 'transparent') {
+          return { ...s, fillStyle: 'none', fillColor: '#e5dbff' };
+        }
+      }
+      return s;
+    });
+    return migrated as Shape[];
   } catch {
     return null;
   }

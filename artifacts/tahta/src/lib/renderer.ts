@@ -54,7 +54,7 @@ export function renderShape(rc: RoughCanvas, ctx: CanvasRenderingContext2D, shap
           fillWeight: shape.strokeWidth * 0.8,
           hachureGap: shape.strokeWidth * 3 + 4,
         }
-      : { fill: 'none' }),
+      : {}),
   };
 
   if (shape.angle !== 0) {

@@ -490,6 +490,8 @@ export function WhiteboardCanvas() {
         if (!isTrivial) {
           push(shapes);
           addShape(shape);
+          setSelectedIds([shape.id]);
+          setActiveTool('select');
         }
       }
       setInProgressShape(null);
