@@ -1,0 +1,179 @@
+Build a web-based collaborative whiteboard application called "Tahta" — 
+an Excalidraw-style hand-drawn diagramming tool designed for teachers.
+
+This is the FIRST PHASE: focus only on the core canvas experience and a 
+clean, modern UI. No backend, no auth, no AI features yet — those come later.
+
+═══════════════════════════════════════════════════════════════
+TECH STACK
+═══════════════════════════════════════════════════════════════
+- Next.js 14 (App Router) + TypeScript
+- Tailwind CSS for styling
+- shadcn/ui for UI components (buttons, dialogs, tooltips, dropdowns)
+- Rough.js for the hand-drawn rendering aesthetic
+- Perfect-freehand for smooth pen/stylus strokes
+- Zustand for state management
+- Lucide React for icons
+- HTML5 Canvas (2D context) for the drawing surface
+
+═══════════════════════════════════════════════════════════════
+CORE FEATURES (MVP — BUILD THESE)
+═══════════════════════════════════════════════════════════════
+
+1. INFINITE CANVAS
+   - Pan with spacebar+drag or middle mouse button
+   - Zoom with Ctrl/Cmd + scroll wheel (zoom toward cursor position)
+   - Zoom range: 10% to 500%
+   - Show current zoom level in bottom-right corner
+   - Smooth, performant rendering even with 500+ shapes
+
+2. DRAWING TOOLS (left sidebar, vertical toolbar)
+   - Selection tool (V)
+   - Rectangle (R)
+   - Ellipse / Circle (O)
+   - Diamond (D)
+   - Arrow (A) — with arrowhead at end
+   - Line (L)
+   - Free-draw / Pen (P) — uses perfect-freehand
+   - Text (T)
+   - Eraser (E)
+   - Hand / Pan tool (H)
+   
+   All shapes must be rendered with Rough.js for the hand-drawn look.
+   Each tool has a keyboard shortcut shown in tooltip.
+
+3. STYLE PROPERTIES PANEL (appears on left when shape is selected)
+   - Stroke color (preset palette: black, red, blue, green, orange, purple, 
+     plus custom color picker)
+   - Background fill (transparent + same color palette)
+   - Fill style: hachure / cross-hatch / solid
+   - Stroke width: thin / medium / thick
+   - Stroke style: solid / dashed / dotted
+   - Roughness: architect (smooth) / artist / cartoonist
+   - Edges: sharp / round (for rectangles)
+   - Opacity slider (0–100%)
+   - Font family for text: hand-drawn (Virgil/Excalifont equivalent), normal, code
+   - Font size: S / M / L / XL
+   - Text alignment: left / center / right
+
+4. SELECTION & MANIPULATION
+   - Click to select single shape
+   - Drag to select multiple (selection box)
+   - Shift+click to add to selection
+   - Resize handles (8 corners/edges) when selected
+   - Rotation handle on top
+   - Drag selected shapes to move
+   - Delete key removes selected shapes
+   - Duplicate with Ctrl/Cmd+D
+   - Group / Ungroup with Ctrl+G / Ctrl+Shift+G
+
+5. TOP TOOLBAR
+   - "Tahta" logo on the left (use a simple, friendly wordmark)
+   - File menu: New, Open, Save (export to .tahta JSON file), Export as PNG, 
+     Export as SVG
+   - Edit menu: Undo (Ctrl+Z), Redo (Ctrl+Shift+Z), Cut, Copy, Paste, 
+     Select All
+   - Share button (top-right) — for now just a placeholder that shows 
+     "Coming soon" toast
+   - Theme toggle (light / dark mode)
+
+6. HISTORY (UNDO/REDO)
+   - Full undo/redo stack
+   - Every action (create, modify, delete, move) is undoable
+   - Ctrl+Z / Ctrl+Shift+Z keyboard shortcuts
+
+7. KEYBOARD SHORTCUTS (must work)
+   - Tool shortcuts (V, R, O, D, A, L, P, T, E, H)
+   - Ctrl+Z / Ctrl+Shift+Z for undo/redo
+   - Ctrl+D duplicate
+   - Ctrl+A select all
+   - Ctrl+G / Ctrl+Shift+G group/ungroup
+   - Delete / Backspace removes selection
+   - Escape deselects
+   - Spacebar (hold) temporary pan mode
+
+8. LOCAL PERSISTENCE
+   - Auto-save to localStorage every 2 seconds
+   - On page reload, restore the last canvas state
+   - "New Canvas" button warns before clearing
+
+═══════════════════════════════════════════════════════════════
+UI / UX REQUIREMENTS
+═══════════════════════════════════════════════════════════════
+
+- Clean, minimal, professional aesthetic — think Excalidraw meets Linear
+- Light mode default, dark mode available
+- Tools sidebar floats on the left, ~50px wide, vertical icons
+- Properties panel appears on the left below tools (only when shape selected)
+- Zoom controls in bottom-right corner: zoom in (+), zoom out (–), 
+  reset (100%), fit-to-screen
+- Cursor changes based on active tool (crosshair for shapes, text cursor for 
+  text tool, grab/grabbing for hand tool, default arrow for selection)
+- Smooth animations: tool switches, panel appearances, hover states
+- Tooltips on every button (showing name + keyboard shortcut)
+- All UI text in TURKISH (this is a Turkey-first product). Examples:
+  - "Yeni" (New), "Aç" (Open), "Kaydet" (Save), "Dışa Aktar" (Export)
+  - "Geri Al" (Undo), "Yinele" (Redo), "Kopyala" (Copy), "Yapıştır" (Paste)
+  - "Seçim" (Selection), "Dikdörtgen" (Rectangle), "Daire" (Circle), 
+    "Elmas" (Diamond), "Ok" (Arrow), "Çizgi" (Line), "Kalem" (Pen), 
+    "Metin" (Text), "Silgi" (Eraser), "El" (Hand)
+  - Tooltips: "Geri Al (Ctrl+Z)" format
+- Welcome screen on first visit: short Turkish onboarding overlay 
+  ("Tahta'ya hoş geldin! Sol taraftaki araçları kullanarak çizmeye başla.")
+
+═══════════════════════════════════════════════════════════════
+PROJECT STRUCTURE
+═══════════════════════════════════════════════════════════════
+
+/app
+  /page.tsx                  → main canvas page
+  /layout.tsx                → root layout with theme provider
+  /globals.css               → tailwind + base styles
+/components
+  /canvas/
+    Canvas.tsx               → main canvas component
+    CanvasRenderer.ts        → rendering logic with Rough.js
+    InputHandler.ts          → mouse/touch/keyboard handling
+  /toolbar/
+    TopToolbar.tsx           → file/edit menus + share
+    ToolSidebar.tsx          → drawing tool selector
+    PropertiesPanel.tsx      → style controls for selected shape
+    ZoomControls.tsx         → bottom-right zoom UI
+  /ui/                       → shadcn components
+/lib
+  /shapes.ts                 → shape type definitions + creation
+  /history.ts                → undo/redo stack
+  /storage.ts                → localStorage persistence
+  /export.ts                 → PNG/SVG/JSON export
+  /shortcuts.ts              → keyboard shortcut registry
+/store
+  canvasStore.ts             → Zustand: shapes, selection, viewport, tool
+  historyStore.ts            → Zustand: undo/redo
+  uiStore.ts                 → Zustand: theme, panels, modals
+
+═══════════════════════════════════════════════════════════════
+DO NOT BUILD YET (later phases)
+═══════════════════════════════════════════════════════════════
+- Backend / database
+- User authentication / accounts
+- Real-time collaboration / sharing links
+- AI diagram generation
+- Voice commands
+- Screen + audio recording
+- Classroom mode
+- Lesson library / community
+- Template marketplace
+
+═══════════════════════════════════════════════════════════════
+QUALITY BAR
+═══════════════════════════════════════════════════════════════
+- Production-quality code, fully typed (TypeScript strict mode)
+- No placeholder or "TODO" comments — everything must work
+- Mobile-responsive: works on tablets with stylus (iPad, Wacom)
+- Touch events handled properly (pinch-to-zoom, two-finger pan)
+- Performant: 60fps even with hundreds of shapes
+- Accessible: proper ARIA labels, keyboard navigation works everywhere
+- Use semantic HTML, proper Tailwind class organization
+
+Start by setting up the project, then build the canvas and rendering 
+foundation, then add tools, then polish the UI. Test as you go.
