@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { WhiteboardCanvas } from '@/components/canvas/WhiteboardCanvas';
 import { TopToolbar } from '@/components/toolbar/TopToolbar';
-import { ToolSidebar } from '@/components/toolbar/ToolSidebar';
 import { PropertiesPanel } from '@/components/toolbar/PropertiesPanel';
 import { ZoomControls } from '@/components/toolbar/ZoomControls';
 import { WelcomeOverlay } from '@/components/WelcomeOverlay';
@@ -38,7 +37,6 @@ export function CanvasPage() {
     <div className="w-screen h-screen overflow-hidden">
       <WhiteboardCanvas />
       <TopToolbar isDark={isDark} onToggleTheme={toggleTheme} />
-      <ToolSidebar />
       <PropertiesPanel />
       <ZoomControls />
       <WelcomeOverlay />

@@ -214,7 +214,7 @@ export function PropertiesPanel() {
   }
 
   return (
-    <div className="fixed left-16 top-16 z-40 w-56 bg-card border border-border rounded-xl shadow-lg flex flex-col overflow-hidden max-h-[calc(100vh-120px)]">
+    <div className="fixed left-3 top-14 z-40 w-56 bg-card border border-border rounded-xl shadow-lg flex flex-col overflow-hidden max-h-[calc(100vh-72px)]">
       <div className="overflow-y-auto flex flex-col gap-0">
 
         {/* Stroke Color */}

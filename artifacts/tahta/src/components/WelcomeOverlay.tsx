@@ -23,7 +23,7 @@ export function WelcomeOverlay() {
         </h2>
 
         <p className="text-muted-foreground text-center text-sm leading-relaxed">
-          Sol taraftaki araçları kullanarak çizmeye başlayın.
+          Üstteki araç çubuğundan araç seçerek çizmeye başlayın.
           Klavye kısayollarıyla hızlıca araç değiştirebilirsiniz.
         </p>
 
