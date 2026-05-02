@@ -1,5 +1,9 @@
-import { Moon, Sun, Share2, MousePointer2, Square, Circle, Diamond, MoveRight, Minus, PenLine, Type, Eraser, Hand } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  Moon, Sun, Share2, Menu,
+  MousePointer2, Square, Circle, Diamond,
+  MoveRight, Minus, PenLine, Type, Eraser, Hand,
+  Undo2, Redo2,
+} from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
@@ -27,16 +31,16 @@ import {
 } from '@/components/ui/alert-dialog';
 
 const TOOLS: { type: ToolType; label: string; shortcut: string; icon: React.ReactNode }[] = [
-  { type: 'select',    label: 'Seçim',      shortcut: 'V', icon: <MousePointer2 className="h-4 w-4" /> },
-  { type: 'rectangle', label: 'Dikdörtgen', shortcut: 'R', icon: <Square        className="h-4 w-4" /> },
-  { type: 'ellipse',   label: 'Daire',      shortcut: 'O', icon: <Circle        className="h-4 w-4" /> },
-  { type: 'diamond',   label: 'Elmas',      shortcut: 'D', icon: <Diamond       className="h-4 w-4" /> },
-  { type: 'arrow',     label: 'Ok',         shortcut: 'A', icon: <MoveRight     className="h-4 w-4" /> },
-  { type: 'line',      label: 'Çizgi',      shortcut: 'L', icon: <Minus         className="h-4 w-4" /> },
-  { type: 'pen',       label: 'Kalem',      shortcut: 'P', icon: <PenLine       className="h-4 w-4" /> },
-  { type: 'text',      label: 'Metin',      shortcut: 'T', icon: <Type          className="h-4 w-4" /> },
-  { type: 'eraser',    label: 'Silgi',      shortcut: 'E', icon: <Eraser        className="h-4 w-4" /> },
-  { type: 'hand',      label: 'El',         shortcut: 'H', icon: <Hand          className="h-4 w-4" /> },
+  { type: 'select',    label: 'Seçim',      shortcut: 'V', icon: <MousePointer2 className="h-[18px] w-[18px]" /> },
+  { type: 'rectangle', label: 'Dikdörtgen', shortcut: 'R', icon: <Square        className="h-[18px] w-[18px]" /> },
+  { type: 'ellipse',   label: 'Daire',      shortcut: 'O', icon: <Circle        className="h-[18px] w-[18px]" /> },
+  { type: 'diamond',   label: 'Elmas',      shortcut: 'D', icon: <Diamond       className="h-[18px] w-[18px]" /> },
+  { type: 'arrow',     label: 'Ok',         shortcut: 'A', icon: <MoveRight     className="h-[18px] w-[18px]" /> },
+  { type: 'line',      label: 'Çizgi',      shortcut: 'L', icon: <Minus         className="h-[18px] w-[18px]" /> },
+  { type: 'pen',       label: 'Kalem',      shortcut: 'P', icon: <PenLine       className="h-[18px] w-[18px]" /> },
+  { type: 'text',      label: 'Metin',      shortcut: 'T', icon: <Type          className="h-[18px] w-[18px]" /> },
+  { type: 'eraser',    label: 'Silgi',      shortcut: 'E', icon: <Eraser        className="h-[18px] w-[18px]" /> },
+  { type: 'hand',      label: 'El',         shortcut: 'H', icon: <Hand          className="h-[18px] w-[18px]" /> },
 ];
 
 interface TopToolbarProps {
@@ -46,7 +50,7 @@ interface TopToolbarProps {
 
 export function TopToolbar({ isDark, onToggleTheme }: TopToolbarProps) {
   const { shapes, setShapes, selectedIds, activeTool, setActiveTool } = useCanvasStore();
-  const { undo, redo, clear: clearHistory, push } = useHistoryStore();
+  const { undo, redo, clear: clearHistory, push, past, future } = useHistoryStore();
   const { toast } = useToast();
 
   const handleNew = () => {
@@ -74,9 +78,6 @@ export function TopToolbar({ isDark, onToggleTheme }: TopToolbarProps) {
     exportAsPNG(shapes);
     toast({ title: 'Dışa Aktarıldı', description: 'PNG dosyası indirildi.' });
   };
-
-  const handleUndo = () => undo();
-  const handleRedo = () => redo();
 
   const handleSelectAll = () => {
     useCanvasStore.getState().setSelectedIds(shapes.map((s) => s.id));
@@ -112,26 +113,24 @@ export function TopToolbar({ isDark, onToggleTheme }: TopToolbarProps) {
     useCanvasStore.getState().deleteShapes(selectedIds);
   };
 
+  const canUndo = past.length > 0;
+  const canRedo = future.length > 0;
+
   return (
-    <div className="fixed top-0 left-0 right-0 z-40 flex items-center bg-card/90 backdrop-blur-md border-b border-border px-3 h-12">
+    <div className="fixed top-0 left-0 right-0 z-40 flex items-center h-12 pointer-events-none">
 
-      {/* Left: Logo + File/Edit menus */}
-      <div className="flex items-center gap-1 shrink-0">
-        <span
-          className="text-2xl font-bold mr-1 select-none"
-          style={{ fontFamily: "'Caveat', cursive", color: 'hsl(var(--primary))' }}
-        >
-          Tahta
-        </span>
-
+      {/* Left cluster: hamburger + logo */}
+      <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-auto">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-7 px-2 text-sm">Dosya</Button>
+            <button className="flex items-center justify-center w-9 h-9 rounded-lg bg-card border border-border shadow-sm hover:bg-muted transition-colors">
+              <Menu className="h-4 w-4" />
+            </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
+          <DropdownMenuContent align="start" className="min-w-48">
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Yeni</DropdownMenuItem>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Yeni tahta</DropdownMenuItem>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
@@ -144,89 +143,127 @@ export function TopToolbar({ isDark, onToggleTheme }: TopToolbarProps) {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-            <DropdownMenuItem onClick={handleOpen}>Aç</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleOpen}>Aç…</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSave}>Kaydet (.tahta)</DropdownMenuItem>
-            <DropdownMenuItem onClick={handleExportPNG}>PNG Olarak Dışa Aktar</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-7 px-2 text-sm">Düzenle</Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem onClick={handleUndo}>
-              Geri Al <span className="ml-auto text-xs text-muted-foreground pl-4">Ctrl+Z</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleRedo}>
-              Yinele <span className="ml-auto text-xs text-muted-foreground pl-4">Ctrl+Shift+Z</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleCut}>
-              Kes <span className="ml-auto text-xs text-muted-foreground pl-4">Ctrl+X</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={handleCopy}>
-              Kopyala <span className="ml-auto text-xs text-muted-foreground pl-4">Ctrl+C</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={handlePaste}>
-              Yapıştır <span className="ml-auto text-xs text-muted-foreground pl-4">Ctrl+V</span>
-            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleExportPNG}>PNG olarak dışa aktar</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSelectAll}>
-              Tümünü Seç <span className="ml-auto text-xs text-muted-foreground pl-4">Ctrl+A</span>
+              Tümünü seç
+              <span className="ml-auto text-xs opacity-50">Ctrl+A</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleCut}>
+              Kes
+              <span className="ml-auto text-xs opacity-50">Ctrl+X</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleCopy}>
+              Kopyala
+              <span className="ml-auto text-xs opacity-50">Ctrl+C</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handlePaste}>
+              Yapıştır
+              <span className="ml-auto text-xs opacity-50">Ctrl+V</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <span
+          className="text-xl font-bold select-none px-1"
+          style={{ fontFamily: "'Caveat', cursive", color: 'hsl(var(--primary))' }}
+        >
+          Tahta
+        </span>
       </div>
 
-      {/* Center: Tool buttons */}
-      <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-muted/60 border border-border rounded-xl px-1.5 py-1">
-        {TOOLS.map((tool) => {
-          const isActive = activeTool === tool.type;
-          return (
-            <Tooltip key={tool.type}>
-              <TooltipTrigger asChild>
-                <button
-                  data-testid={`button-tool-${tool.type}`}
-                  onClick={() => setActiveTool(tool.type)}
-                  aria-label={`${tool.label} (${tool.shortcut})`}
-                  aria-pressed={isActive}
-                  className={[
-                    'flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-100',
-                    isActive
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-foreground/70 hover:bg-background hover:text-foreground',
-                  ].join(' ')}
-                >
-                  {tool.icon}
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {tool.label} <span className="opacity-60 text-xs">({tool.shortcut})</span>
-              </TooltipContent>
-            </Tooltip>
-          );
-        })}
+      {/* Center: tool pill */}
+      <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 pointer-events-auto">
+        <div className="flex items-center gap-0.5 bg-card border border-border rounded-xl shadow-md px-1.5 py-1.5">
+          {TOOLS.map((tool, i) => {
+            const isActive = activeTool === tool.type;
+            const showSep = i === 0 || i === 7;
+            return (
+              <div key={tool.type} className="flex items-center">
+                {i === 7 && <div className="w-px h-5 bg-border mx-1" />}
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      data-testid={`button-tool-${tool.type}`}
+                      onClick={() => setActiveTool(tool.type)}
+                      aria-label={`${tool.label} (${tool.shortcut})`}
+                      aria-pressed={isActive}
+                      className={[
+                        'flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-100',
+                        isActive
+                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          : 'text-foreground/60 hover:bg-muted hover:text-foreground',
+                      ].join(' ')}
+                    >
+                      {tool.icon}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="text-xs">
+                    {tool.label}
+                    <span className="ml-1.5 opacity-50">{tool.shortcut}</span>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            );
+          })}
+
+          <div className="w-px h-5 bg-border mx-1" />
+
+          {/* Undo / Redo */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => undo()}
+                disabled={!canUndo}
+                className="flex items-center justify-center w-8 h-8 rounded-lg transition-all text-foreground/60 hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <Undo2 className="h-[18px] w-[18px]" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="text-xs">Geri Al <span className="opacity-50">Ctrl+Z</span></TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={() => redo()}
+                disabled={!canRedo}
+                className="flex items-center justify-center w-8 h-8 rounded-lg transition-all text-foreground/60 hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed"
+              >
+                <Redo2 className="h-[18px] w-[18px]" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="text-xs">Yeniden Yap <span className="opacity-50">Ctrl+Shift+Z</span></TooltipContent>
+          </Tooltip>
+        </div>
       </div>
 
-      {/* Right: Share + Theme */}
-      <div className="flex items-center gap-1 ml-auto shrink-0">
+      {/* Right cluster: share + theme */}
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-auto">
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="outline" size="sm" className="h-7 gap-1.5" onClick={handleShare}>
+            <button
+              onClick={handleShare}
+              className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm"
+            >
               <Share2 className="h-3.5 w-3.5" />
               Paylaş
-            </Button>
+            </button>
           </TooltipTrigger>
           <TooltipContent>Bağlantı paylaş (yakında)</TooltipContent>
         </Tooltip>
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleTheme}>
+            <button
+              onClick={onToggleTheme}
+              className="flex items-center justify-center w-8 h-8 rounded-lg bg-card border border-border shadow-sm hover:bg-muted transition-colors"
+            >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </Button>
+            </button>
           </TooltipTrigger>
           <TooltipContent>{isDark ? 'Açık Tema' : 'Koyu Tema'}</TooltipContent>
         </Tooltip>

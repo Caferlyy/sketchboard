@@ -2,7 +2,9 @@ import { useCanvasStore } from '@/store/canvasStore';
 import { useHistoryStore } from '@/store/historyStore';
 import { Shape, TextShape } from '@/lib/shapes';
 import { Slider } from '@/components/ui/slider';
-import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
+import { AlignLeft, AlignCenter, AlignRight, Copy, Trash2, ImageDown, ArrowUp, ArrowDown, ArrowUpToLine, ArrowDownToLine } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { exportAsPNG } from '@/lib/export';
 
 const STROKE_COLORS = ['#1a1a1a', '#e03131', '#1971c2', '#2f9e44', '#e67700', '#7048e8', '#ffffff'];
 const FILL_COLORS = ['#ffd8a8', '#a5d8ff', '#b2f2bb', '#ffe3e3', '#e5dbff', '#fff3bf', '#1a1a1a', '#ffffff'];
@@ -187,7 +189,7 @@ function TextToggle({ active, onClick, children, label }: TextToggleProps) {
 }
 
 export function PropertiesPanel() {
-  const { shapes, selectedIds, updateShape } = useCanvasStore();
+  const { shapes, selectedIds, updateShape, setShapes, deleteShapes, setSelectedIds } = useCanvasStore();
   const { push } = useHistoryStore();
 
   if (selectedIds.length === 0) return null;
@@ -212,6 +214,59 @@ export function PropertiesPanel() {
       if (shape?.type === 'text') updateShape(id, { [key]: value } as Partial<Shape>);
     });
   }
+
+  const handleDuplicate = () => {
+    push(shapes);
+    const dupes = selected.map((s) => ({ ...s, id: crypto.randomUUID(), x: s.x + 20, y: s.y + 20 }));
+    const newShapes = [...shapes, ...dupes];
+    setShapes(newShapes);
+    setSelectedIds(dupes.map((s) => s.id));
+  };
+
+  const handleDelete = () => {
+    push(shapes);
+    deleteShapes(selectedIds);
+  };
+
+  const handleExportSelected = () => {
+    exportAsPNG(selected);
+  };
+
+  const handleBringToFront = () => {
+    push(shapes);
+    const rest = shapes.filter((s) => !selectedIds.includes(s.id));
+    setShapes([...rest, ...selected]);
+  };
+
+  const handleSendToBack = () => {
+    push(shapes);
+    const rest = shapes.filter((s) => !selectedIds.includes(s.id));
+    setShapes([...selected, ...rest]);
+  };
+
+  const handleBringForward = () => {
+    push(shapes);
+    const newShapes = [...shapes];
+    const indices = selectedIds.map((id) => newShapes.findIndex((s) => s.id === id)).sort((a, b) => b - a);
+    for (const idx of indices) {
+      if (idx < newShapes.length - 1) {
+        [newShapes[idx], newShapes[idx + 1]] = [newShapes[idx + 1], newShapes[idx]];
+      }
+    }
+    setShapes(newShapes);
+  };
+
+  const handleSendBackward = () => {
+    push(shapes);
+    const newShapes = [...shapes];
+    const indices = selectedIds.map((id) => newShapes.findIndex((s) => s.id === id)).sort((a, b) => a - b);
+    for (const idx of indices) {
+      if (idx > 0) {
+        [newShapes[idx], newShapes[idx - 1]] = [newShapes[idx - 1], newShapes[idx]];
+      }
+    }
+    setShapes(newShapes);
+  };
 
   return (
     <div className="fixed left-3 top-14 z-40 w-56 bg-card border border-border rounded-xl shadow-lg flex flex-col overflow-hidden max-h-[calc(100vh-72px)]">
@@ -401,6 +456,76 @@ export function PropertiesPanel() {
             </div>
           </>
         )}
+        <Divider />
+        {/* Layers */}
+        <div className="p-3">
+          <SectionLabel>Katmanlar</SectionLabel>
+          <div className="flex gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button onClick={handleSendToBack} className="flex-1 flex items-center justify-center h-7 rounded-md border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-all">
+                  <ArrowDownToLine className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>En Alta Gönder</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button onClick={handleSendBackward} className="flex-1 flex items-center justify-center h-7 rounded-md border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-all">
+                  <ArrowDown className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Bir Aşağıya Gönder</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button onClick={handleBringForward} className="flex-1 flex items-center justify-center h-7 rounded-md border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-all">
+                  <ArrowUp className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Bir Yukarıya Getir</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button onClick={handleBringToFront} className="flex-1 flex items-center justify-center h-7 rounded-md border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground transition-all">
+                  <ArrowUpToLine className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>En Öne Getir</TooltipContent>
+            </Tooltip>
+          </div>
+        </div>
+
+        <Divider />
+        {/* Actions */}
+        <div className="p-3">
+          <SectionLabel>Eylemler</SectionLabel>
+          <div className="flex flex-col gap-1.5">
+            <button
+              onClick={handleExportSelected}
+              className="flex items-center gap-2 w-full h-8 px-3 rounded-lg border border-border bg-muted/50 text-sm text-foreground hover:bg-muted transition-all"
+            >
+              <ImageDown className="h-3.5 w-3.5 shrink-0" />
+              Seçimi PNG Olarak Dışa Aktar
+            </button>
+            <div className="flex gap-1">
+              <button
+                onClick={handleDuplicate}
+                className="flex-1 flex items-center justify-center gap-1.5 h-7 rounded-lg border border-border bg-muted/50 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-all"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                Çoğalt
+              </button>
+              <button
+                onClick={handleDelete}
+                className="flex-1 flex items-center justify-center gap-1.5 h-7 rounded-lg border border-red-200 bg-red-50 text-xs text-red-600 hover:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-400 dark:hover:bg-red-950 transition-all"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Sil
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
