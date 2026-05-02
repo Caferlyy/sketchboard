@@ -5,7 +5,7 @@ import { Slider } from '@/components/ui/slider';
 import { AlignLeft, AlignCenter, AlignRight } from 'lucide-react';
 
 const STROKE_COLORS = ['#1a1a1a', '#e03131', '#1971c2', '#2f9e44', '#e67700', '#7048e8', '#ffffff'];
-const FILL_COLORS = ['transparent', '#ffd8a8', '#a5d8ff', '#b2f2bb', '#ffe3e3', '#e5dbff', '#1a1a1a'];
+const FILL_COLORS = ['#ffd8a8', '#a5d8ff', '#b2f2bb', '#ffe3e3', '#e5dbff', '#fff3bf', '#1a1a1a', '#ffffff'];
 
 interface ColorSwatchProps {
   color: string;
