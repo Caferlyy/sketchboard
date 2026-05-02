@@ -57,19 +57,29 @@ export interface TextShape extends BaseShape {
 
 export type Shape = RectangleShape | EllipseShape | DiamondShape | LineShape | PenShape | TextShape;
 
-export const createShape = (type: ToolType, x: number, y: number): Partial<Shape> => {
+export interface StyleOverride {
+  strokeColor?: string;
+  fillColor?: string;
+  fillStyle?: 'none' | 'hachure' | 'cross-hatch' | 'solid';
+  strokeWidth?: 1 | 2 | 4;
+  strokeStyle?: 'solid' | 'dashed' | 'dotted';
+  roughness?: 0 | 1 | 2;
+  opacity?: number;
+}
+
+export const createShape = (type: ToolType, x: number, y: number, style?: StyleOverride): Partial<Shape> => {
   const base: BaseShape = {
     id: crypto.randomUUID(),
     type,
     x,
     y,
-    strokeColor: '#000000',
-    fillColor: '#e5dbff',
-    fillStyle: 'none',
-    strokeWidth: 2,
-    strokeStyle: 'solid',
-    roughness: 1,
-    opacity: 100,
+    strokeColor: style?.strokeColor ?? '#1a1a1a',
+    fillColor: style?.fillColor ?? '#e5dbff',
+    fillStyle: style?.fillStyle ?? 'none',
+    strokeWidth: style?.strokeWidth ?? 2,
+    strokeStyle: style?.strokeStyle ?? 'solid',
+    roughness: style?.roughness ?? 1,
+    opacity: style?.opacity ?? 100,
     angle: 0,
   };
 

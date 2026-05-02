@@ -53,7 +53,7 @@ export function WhiteboardCanvas() {
   const [textEditing, setTextEditing] = useState<TextEditing | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const { shapes, selectedIds, activeTool, viewport, isSpaceHeld, addShape, updateShape, deleteShapes, setSelectedIds, setActiveTool, setViewport, setSpaceHeld, setShapes } = useCanvasStore();
+  const { shapes, selectedIds, activeTool, viewport, isSpaceHeld, currentStyle, addShape, updateShape, deleteShapes, setSelectedIds, setActiveTool, setViewport, setSpaceHeld, setShapes } = useCanvasStore();
   const { push, undo, redo } = useHistoryStore();
 
   // Initialize roughjs
@@ -292,7 +292,7 @@ export function WhiteboardCanvas() {
 
     if (tool === 'text') {
       push(shapes);
-      const partial = createShape('text', world.x, world.y) as TextShape;
+      const partial = createShape('text', world.x, world.y, currentStyle) as TextShape;
       const newShape: TextShape = { ...partial, text: '', width: 200, height: 100 } as TextShape;
       addShape(newShape as Shape);
       const screenPos = { x: clientX, y: clientY };
@@ -358,7 +358,7 @@ export function WhiteboardCanvas() {
     }
 
     // Drawing tools
-    const partial = createShape(tool, world.x, world.y);
+    const partial = createShape(tool, world.x, world.y, currentStyle);
     const newShape: Shape = { ...partial, id: crypto.randomUUID() } as Shape;
     modeRef.current = { type: 'drawing', shapeId: newShape.id, startWX: world.x, startWY: world.y };
     setInProgressShape(newShape);
